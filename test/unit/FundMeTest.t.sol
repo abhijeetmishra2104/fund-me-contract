@@ -1,0 +1,28 @@
+//SPDX-License-Identifier: MIT
+pragma solidity ^0.8.18;
+
+import {Test, console} from "forge-std/Test.sol";
+import {FundMe} from "../../src/FundMe.sol";
+import {DeployFundMe} from "../../script/DeployFundMe.s.sol";
+contract FundMeTest is Test{
+    FundMe fundMe;
+    function setUp() external{
+        DeployFundMe deployFundMe = new DeployFundMe();
+        fundMe = deployFundMe.run();
+    }
+    function testMinDollarIsFive() public{
+        assertEq(fundMe.MINIMUM_USD(), 5e18);
+        
+    }
+    function testOwnerIsSender() public{
+        assertEq(msg.sender, fundMe.i_owner());
+    }
+    function testFeedVersion() public {
+        uint256 version = fundMe.getVersion();
+        console.log(version);
+    }
+    function fundMefailTest() public {
+        vm.expectRevert();
+        fundMe.fund{value: 2e18}();
+    }
+}
